@@ -1,0 +1,122 @@
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">让 agent 改一个支付模块。你去泡了杯咖啡，回来一看，八个文件、六百多行 diff，已经写完了。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">方向对不对先不说，你现在要做的是把它当作业批改：从头读一遍，猜它为什么这么改，再把不满意的地方写成一段话发回去。它再改，你再读。来回两轮，半天没了。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">Plannotator 换了个顺序：<strong style="color:#1e1b4b;">别等它写完再批，让它在动手前先把计划交上来。</strong></p>
+
+<p style="font-size:20px;font-weight:bold;color:#3730a3;line-height:1.7;margin:30px 0 22px;">把“批改作文”变成“评审方案”。</p>
+
+<p style="text-align:center;margin:52px 0 0;"><span style="display:inline-block;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold;letter-spacing:3px;padding:5px 16px;border-radius:20px;">PART 01</span></p>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#1e1b4b;margin:14px 0 28px;line-height:1.45;">它是什么：给 agent 加一层评审界面</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">一句话概括：<strong style="color:#1e1b4b;">Plannotator 是一个本地运行的浏览器评审台，专门用来审 AI coding agent 的产出。</strong></p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">它不是另一个聊天窗口，也不是代码生成器。它通过插件、钩子和命令挂进你已有的 agent，在关键节点把内容渲染成一个可批注的页面：计划、Markdown、HTML、diff、PR。你在页面上划线、写批注、点批准或拒绝，反馈再回到原来那个会话里。</p>
+
+<p style="text-align:center;margin:26px 0 10px;"><img src="assets/modes.png" style="width:100%;border-radius:10px;display:block;" /></p>
+<p style="text-align:center;font-size:13px;color:#9ca3af;line-height:1.6;margin:0 0 30px;">三个入口：计划评审、代码评审、文档批注</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">覆盖的 agent 相当全：Claude Code、Codex、Copilot CLI、Gemini CLI、OpenCode、Kiro、Droid、Amp、DeepSeek Harness、Pi。Inbox 还能接 Grok Bot、Muse、Hermes、OpenClaw 这类个人助手。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">所有数据都在本地。计划、历史、草稿默认放在 ~/.plannotator，服务跑在本机随机端口，页面用浏览器打开。这一点对公司和个人的代码来说，比“功能多”重要得多。</p>
+
+<p style="text-align:center;margin:52px 0 0;"><span style="display:inline-block;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold;letter-spacing:3px;padding:5px 16px;border-radius:20px;">PART 02</span></p>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#1e1b4b;margin:14px 0 28px;line-height:1.45;">安装：一条脚本，剩下它自己认</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 18px;">macOS、Linux、WSL 一行搞定：</p>
+
+<p style="font-family:Menlo,Consolas,monospace;font-size:14px;color:#e0e7ff;background:#1e1b4b;border-radius:8px;padding:16px 18px;line-height:1.9;margin:0 0 18px;word-break:break-all;">curl -fsSL https://plannotator.ai/install.sh | bash</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 18px;">Windows 用 PowerShell：</p>
+
+<p style="font-family:Menlo,Consolas,monospace;font-size:14px;color:#e0e7ff;background:#1e1b4b;border-radius:8px;padding:16px 18px;line-height:1.9;margin:0 0 22px;word-break:break-all;">irm https://plannotator.ai/install.ps1 | iex</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">安装器会下载二进制，自动识别你装了哪些 agent，然后分别写钩子、技能和斜杠命令。多数情况下，跑完就结束了。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">少数几个需要补一步：Claude Code 和 Copilot CLI 要在插件市场里装一次；OpenCode 在 opencode.json 里加一行 <strong style="color:#1e1b4b;">"plugin": ["@plannotator/opencode@latest"]</strong>；Pi 直接 pi install npm:@plannotator/pi-extension。Codex 和 Gemini CLI 什么都不用做。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">只想装二进制、不要任何 agent 配置，加 --minimal：</p>
+
+<p style="font-family:Menlo,Consolas,monospace;font-size:13px;color:#e0e7ff;background:#1e1b4b;border-radius:8px;padding:16px 18px;line-height:1.9;margin:0 0 22px;word-break:break-all;">curl -fsSL https://plannotator.ai/install.sh | bash -s -- --minimal</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">在意供应链的，可以加 --verify-attestation，安装时就校验 SLSA 构建来源；每个发行版也都带 SHA256 校验文件、SBOM 和 Sigstore 证明。这一步不是摆设，装一个会挂进你编辑器钩子的工具，值得多花三十秒。</p>
+
+<p style="text-align:center;margin:52px 0 0;"><span style="display:inline-block;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold;letter-spacing:3px;padding:5px 16px;border-radius:20px;">PART 03</span></p>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#1e1b4b;margin:14px 0 28px;line-height:1.45;">核心用法：计划评审，不用记命令</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">这是它最有价值的部分，也是最不需要学的部分。</p>
+
+<p style="text-align:center;margin:26px 0 10px;"><img src="assets/flow.png" style="width:100%;border-radius:10px;display:block;" /></p>
+<p style="text-align:center;font-size:13px;color:#9ca3af;line-height:1.6;margin:0 0 30px;">从 agent 提计划到反馈回会话的完整链路（示意）</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">agent 调用 ExitPlanMode 时，钩子把计划截下来，本地服务起一个页面，浏览器自动打开。你在页面上逐段批注，然后批准或拒绝。拒绝不是一句“不行”，而是把每条批注整理成结构化反馈发回去；它改完，你还能看到计划 diff，明确知道改了什么。</p>
+
+<p style="text-align:center;margin:26px 0 10px;"><img src="assets/plan-ui.png" style="width:100%;border-radius:10px;display:block;" /></p>
+<p style="text-align:center;font-size:13px;color:#9ca3af;line-height:1.6;margin:0 0 30px;">计划评审界面示意：左边读方案，右边逐条批注</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">比如它提出“回调幂等键改成 order_id + channel + event_id”，你可以在那一行直接问：event_id 由上游生成，重放时稳不稳定？如果不稳定，幂等就失效了。这条意见会跟着其他批注一起回去，而不是淹没在聊天记录里。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">Claude Code 2.1.326 之后，计划评审默认不阻塞：Claude 先结束这一轮，你的决定晚点作为消息送达。想让会话等你，设 PLANNOTATOR_CLAUDE_MOD=0 回到旧流程。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">这一步做好，后面能省掉大量返工。<strong style="color:#3730a3;">方向错了，代码写得再漂亮也是白写。</strong></p>
+
+<p style="text-align:center;margin:52px 0 0;"><span style="display:inline-block;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold;letter-spacing:3px;padding:5px 16px;border-radius:20px;">PART 04</span></p>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#1e1b4b;margin:14px 0 28px;line-height:1.45;">代码评审：diff 逐行批，意见回会话</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 18px;">计划批完，代码写完了，还有第二道。三条常用命令：</p>
+
+<p style="font-family:Menlo,Consolas,monospace;font-size:13px;color:#e0e7ff;background:#1e1b4b;border-radius:8px;padding:16px 18px;line-height:1.95;margin:0 0 22px;word-break:break-all;">/plannotator-review&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 未提交的改动<br/>/plannotator-review &lt;PR/MR 链接&gt;&nbsp;&nbsp;# 远程评审<br/>plannotator review --gitbutler&nbsp;&nbsp;&nbsp;# GitButler 工作区</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">本地改动、GitHub PR、GitLab MR、GitButler 工作区、Jujutsu、Perforce，甚至一个静态 unified diff 文件，都能进同一个评审界面。左边文件树，中间并排 diff，右边意见栏。</p>
+
+<p style="text-align:center;margin:26px 0 10px;"><img src="assets/review-ui.png" style="width:100%;border-radius:10px;display:block;" /></p>
+<p style="text-align:center;font-size:13px;color:#9ca3af;line-height:1.6;margin:0 0 30px;">代码评审界面示意：文件树、diff、逐行批注</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">大改动最怕从头读到尾。它有个 Guided review：按下 Guide 或 Cmd/Ctrl+Shift+G，让 agent 把 diff 分成章节，<strong style="color:#1e1b4b;">核心改动放第一章，影响放第二章，胶水代码放最后</strong>。每章左边一段概览，右边是真实 diff，你按重要性读，不用平均用力。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">批注完点发送，意见回到 agent 会话；满意就点 LGTM，它会收到一句明确的通过。这里的设计很克制：不替你改代码，只保证你的判断被准确传达。</p>
+
+<p style="text-align:center;margin:52px 0 0;"><span style="display:inline-block;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold;letter-spacing:3px;padding:5px 16px;border-radius:20px;">PART 05</span></p>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#1e1b4b;margin:14px 0 28px;line-height:1.45;">文档、网页，和多 agent 的收件箱</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">计划之外，任何文本都能审：</p>
+
+<p style="font-family:Menlo,Consolas,monospace;font-size:13px;color:#e0e7ff;background:#1e1b4b;border-radius:8px;padding:16px 18px;line-height:1.95;margin:0 0 22px;word-break:break-all;">/plannotator-annotate README.md<br/>/plannotator-annotate src/<br/>/plannotator-annotate https://docs.rs/…<br/>/plannotator-last&nbsp;&nbsp;&nbsp;&nbsp;# 批注 agent 上一条回复</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">HTML 加 --render-html 就按原样渲染，而不是转成纯文本。更实用的是本地页面：</p>
+
+<p style="font-family:Menlo,Consolas,monospace;font-size:13px;color:#e0e7ff;background:#1e1b4b;border-radius:8px;padding:16px 18px;line-height:1.9;margin:0 0 22px;word-break:break-all;">plannotator annotate http://localhost:5173</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">它通过本地代理把正在跑的开发页面打开，你点的是真实页面，热更新也照常工作。对着 UI 说“这个按钮位置不对”，比贴三张截图清楚得多。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;"><strong style="color:#1e1b4b;">Inbox 是给多 agent 场景准备的。</strong>跑一个 plannotator inbox，开一个本地窗口，几个 agent 的问题、方案、原型都排在里面，按“需要你做什么”分组。你点选回答、批注文件，按发送，回复会回到当初提问的那个会话。整个过程不占着 agent，它继续干别的。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">Claude Code、Pi、OpenCode 通过插件直接连；其他 agent 走 MCP，加一个 plannotator inbox mcp 就行。终端党还可以装 Herdr Annotate，在终端里批注 Markdown 和 agent 回复，数据和应用端共用。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">团队协作靠分享链接：小内容编码在链接里，大的加密上传、7 天后过期。任何人拿到完整链接都能读，所以别往公开渠道乱发。不想用就设 PLANNOTATOR_SHARE=disabled。它还能把批准的计划存进 Obsidian、Bear、Notion，或者装 VS Code 插件在编辑器里看。</p>
+
+<p style="text-align:center;margin:52px 0 0;"><span style="display:inline-block;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold;letter-spacing:3px;padding:5px 16px;border-radius:20px;">PART 06</span></p>
+<p style="text-align:center;font-size:22px;font-weight:bold;color:#1e1b4b;margin:14px 0 28px;line-height:1.45;">效果、边界，和怎么开始</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">仓库里没有公开的成功率或效率数字，我也不打算编。它能改变的是流程，而且这些变化是能直接感受到的：</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;"><strong style="color:#1e1b4b;">返工变少。</strong>计划阶段就把方向掰回来，比写完六百行再推翻便宜太多。</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;"><strong style="color:#1e1b4b;">反馈变准。</strong>批注挂在具体段落和行上，不是一段模糊的“再优化一下”。</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;"><strong style="color:#1e1b4b;">读 diff 变轻。</strong>Guided review 按重要性分章，大改动也有了入口。</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;"><strong style="color:#1e1b4b;">多 agent 不乱。</strong>Inbox 把“谁在等我”收拢到一个窗口，不用来回切终端。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">边界也要说清楚。首先，<strong style="color:#1e1b4b;">它不会替你判断</strong>。界面再好，方案里的坑还是要你看出来；批注质量取决于你的经验。其次，它依赖浏览器和本地服务，纯终端环境要靠 TUI 或 Herdr 补。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">远程模式有个必须知道的风险：SSH 环境会自动切到 19432 端口，远程模式下服务监听 0.0.0.0 且没有登录，<strong style="color:#991b1b;">谁能连到这个端口谁就能用</strong>。一定配合 SSH 隧道，别把端口暴露到不可信网络。分享链接同理，拿到链接就能读。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;">上手建议很简单：</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;">1. 先跑安装脚本，只在你最常用的一个 agent 上验证。</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;">2. 下次让它做稍大的改动，故意在计划阶段挑两个问题，感受一下反馈链路。</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 14px;">3. 再用 /plannotator-review 审一次真实 diff，试试点 Guided review。</p>
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">4. 多 agent 并行时，再开 Inbox。</p>
+
+<p style="font-size:16px;color:#374151;line-height:1.95;margin:0 0 22px;">项目是 Apache 2.0 或 MIT 双许可，商用也行。卸载用 plannotator uninstall，默认保留你的计划和历史；要连数据一起删，加 --purge，得手动输入 purge 确认。</p>
+
+<p style="font-size:20px;font-weight:bold;color:#3730a3;line-height:1.7;margin:32px 0 22px;">agent 跑得越快，人越需要一个能停下来审的地方。</p>
+
+<p style="font-size:13px;color:#9ca3af;line-height:1.8;margin:34px 0 0;border-top:1px solid #e5e7eb;padding-top:18px;">说明：文中界面截图为按产品交互重构的示意，非真实产品截图，也不含任何品牌图标；命令、参数与能力描述以项目 README 及官方文档当前版本为准。</p>
